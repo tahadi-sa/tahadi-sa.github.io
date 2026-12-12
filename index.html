@@ -148,7 +148,7 @@ html[lang=en] .hint b{animation-name:nudgeR}@keyframes nudgeR{50%{transform:tran
 .fact .u{font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:20px;color:var(--ink);margin-top:8px}
 .fact span:last-child{color:var(--soft);font-size:15px}
 .partners{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px 26px;margin-top:44px}
-.partners .pl{color:var(--soft);font-size:14px;width:100%}
+.partners .pl{color:var(--soft);font-size:14px}
 .plogo{font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;color:var(--brown);font-size:17px;min-height:56px;display:flex;align-items:center}
 .plogo img{height:84px;width:auto}
 .partners i{width:1px;height:40px;background:var(--line)}
@@ -516,6 +516,7 @@ html.pre .hero h1 .logo{opacity:0;transition:none}
 .intro .note::before,.intro .note::after{content:"";flex:0 0 34px;height:1px;background:currentColor;opacity:.5}
 html[lang=en] .intro .big{font-size:clamp(21px,2.2vw,28px) !important;line-height:1.5 !important}
 @media(max-width:800px){.intro .big br{display:none}.intro .note{white-space:normal}.intro .note::before,.intro .note::after{flex-basis:18px}}
+@media(max-width:600px){.partners{flex-direction:column;gap:8px}.plogo img{height:72px}}
 </style>
 </head>
 <body>
@@ -543,9 +544,10 @@ html[lang=en] .intro .big{font-size:clamp(21px,2.2vw,28px) !important;line-heigh
     <div class="fact"><b><em data-n="15">0</em></b><span class="u" data-en="Booths">جناحاً</span><span data-en="across 3 zones">في 3 مناطق</span></div>
     <div class="fact"><b><em data-n="4">0</em></b><span class="u" data-en="Fourth Floor">الدور الرابع</span><span data-en="Cultural floor · Jeddah Park Mall">دور ثقافي · مول جدة بارك</span></div>
   </div>
-  <div class="partners rv"><span class="pl" data-en="In collaboration with">بالتعاون مع</span>
-    <div class="plogo" id="lg-wasl" data-en="Wasl Art Space">مساحة وصل الفنية</div><i></i>
+  <div class="partners rv">
     <div class="plogo" id="lg-dar"><img src="img/dar-logo.png" alt="متاحف دار الفنون الإسلامية · House of Islamic Arts"></div>
+    <span class="pl" data-en="in collaboration with">بالتعاون مع</span>
+    <div class="plogo" id="lg-wasl" data-en="Wasl Art Space">مساحة وصل الفنية</div>
   </div>
   <p class="rv" style="margin:26px 0 0"><button class="ideabtn" data-idea data-en="Read the concept">اقرأ فكرة المعرض</button></p>
 </div></section>
@@ -561,7 +563,7 @@ html[lang=en] .intro .big{font-size:clamp(21px,2.2vw,28px) !important;line-heigh
       <div><div class="no">01</div><h3 data-en="A Distinguished Cultural &amp; Retail Venue">موقع ثقافي وتجاري مميز</h3><p data-en="On the fourth floor of Jeddah Park Mall, inside Wasl Art Space: high shopper traffic meets a refined museum atmosphere, in collaboration with the House of Islamic Arts Museums.">يُقام المعرض في الدور الرابع بمول جدة بارك داخل مساحة وصل الفنية؛ مما يجمع بين الكثافة العالية للمتسوقين والأجواء المتحفية الراقية بالتعاون مع متاحف دار الفنون الإسلامية.</p></div>
     </article>
     <article class="adv">
-      <div><div class="no">02</div><h3 data-en="A Stage for Your Collection">مساحة لعرض مقتنياتك</h3><p data-en="A fully equipped, museum-style booth: glass vitrines, wooden tables and pearl velvet curtains under warm brass chandeliers, so your pieces shine.">جناح مجهّز بالكامل في تصميم متحفي: خزائن عرض زجاجية، وطاولات خشبية، وستائر مخملية لؤلؤية تحت ضوء الثريات النحاسية، لتظهر قطعك كما تستحق.</p></div>
+      <div><div class="no">02</div><h3 data-en="A Stage for Your Collection">مساحة لعرض مقتنياتك</h3><p data-en="A private booth of your own, fitted with display cases suited to your pieces and products.">جناح خاص بك، مجهّز بخزائن عرض تناسب مقتنياتك ومنتجاتك.</p></div>
     </article>
     <article class="adv">
       <div><div class="no">03</div><h3 data-en="A Free Workshop Space">مساحة مجانية لورش العمل</h3><p data-en="A fully equipped workshop room, free for exhibitors (16 seats and a display board), for live experiences that introduce visitors to your craft and build loyalty.">نوفّر للعارضين قاعة ورش عمل مجهزة بالكامل مجاناً (تتسع لـ ١٦ مشاركاً مع لوح عرض)؛ لتقديم تجارب تفاعلية حيّة تعرّف الزوار بحِرفتكم وتبني علاقة مباشرة معهم.</p><span class="free" data-en="Free for exhibitors">مجاناً للعارضين</span></div>
