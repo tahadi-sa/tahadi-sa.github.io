@@ -236,7 +236,7 @@ html[lang=en] .hint b{animation-name:nudgeR}@keyframes nudgeR{50%{transform:tran
 .booth:hover .b{fill-opacity:.88}
 .booth.booked{cursor:default}
 .booth.booked .b{fill:#CFC6BA !important}
-.booth.hold .b{fill-opacity:.55}
+.booth.hold .b{fill-opacity:.4;stroke:#8a6a35;stroke-width:.12;stroke-dasharray:.35 .22}
 .dim .booth:not(.on){opacity:.22}
 .lbl{font:700 .95px 'IBM Plex Sans Arabic',sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .zl{font:500 .9px 'IBM Plex Sans Arabic',sans-serif;fill:var(--soft);text-anchor:middle;dominant-baseline:central}
@@ -601,7 +601,7 @@ html[lang=en] .intro .big{font-size:clamp(21px,2.2vw,28px) !important;line-heigh
     <div>
       <div class="chips" id="chips"></div>
       <div class="mapbox" id="map"></div>
-      <div class="legend"><span><i style="background:#C9A54B"></i><t data-en="Jewelry">مجوهرات</t></span><span><i style="background:#5B2D8A"></i><t data-en="Perfume">عطور</t></span><span><i style="background:#6F3F22"></i><t data-en="Crafts">حِرَف</t></span><span><i style="background:#CFC6BA"></i><t data-en="Booked">محجوز</t></span><span><i style="background:#C9A54B;opacity:.55"></i><t data-en="On hold">حجز مبدئي</t></span></div>
+      <div class="legend"><span><i style="background:#C9A54B"></i><t data-en="Jewelry">مجوهرات</t></span><span><i style="background:#5B2D8A"></i><t data-en="Perfume">عطور</t></span><span><i style="background:#6F3F22"></i><t data-en="Crafts">حِرَف</t></span><span><i style="background:#CFC6BA"></i><t data-en="Booked">محجوز</t></span><span><i style="background:#C9A54B;opacity:.55"></i><t data-en="Provisionally reserved">محجوز مبدئياً</t></span></div>
     </div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
@@ -808,7 +808,7 @@ function mountMap(){ map.innerHTML=drawMap();
 mountMap();
 new IntersectionObserver((es,o)=>es.forEach(e=>{ if(e.isIntersecting){ map.classList.add('go'); o.disconnect(); } }),{threshold:.25}).observe(map);
 const stOf=id=>status[id]==='booked'?'booked':status[id]==='hold'?'hold':'ok';
-const stTxt={ok:'متاح',hold:'حجز مبدئي',booked:'محجوز'}, stEn={ok:'Available',hold:'On hold',booked:'Booked'};
+const stTxt={ok:'متاح',hold:'محجوز مبدئياً',booked:'محجوز'}, stEn={ok:'Available',hold:'Provisionally reserved',booked:'Booked'};
 const ST=st=>tr(stTxt[st],stEn[st]);
 const whereEn=b=>b.cat==='j'?`Jewelry aisle · row ${({1600:1,1500:2,1400:3,1300:4})[b.price]}`:b.cat==='p'?'Perfume salon':(b.id==='ح١'||b.id==='ح٣'?'Crafts zone · right wall':b.id==='ح٢'?'Crafts zone · facing C1':'Crafts zone · facing C3');
 const moneyL=n=>isEN()?'SAR '+n.toLocaleString('en-US'):money(n);
@@ -870,7 +870,9 @@ renderPanel(); paint(); frame();
 (async()=>{
   try{ DB=await claude.use('db'); }catch(e){}
   try{ const u=await claude.use('user'); ADMIN=!!(u&&await u.canEdit()); }catch(e){}
-  if(!DB) return;
+  if(!DB){ try{ const r=await fetch('booths.json?t='+Date.now(),{cache:'no-store'}); if(r.ok){ const d=await r.json(), n={};
+      Object.keys(d).forEach(k0=>{ const k=k0.trim().replace(/^[Jj]/,'م').replace(/^[Pp]/,'ع').replace(/^[Cc]/,'ح').replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); if(B.some(b=>b.id===k)&&(d[k0]==='booked'||d[k0]==='hold')) n[k]=d[k0]; }); status=n; renderPanel(); paint(); } }catch(e){}
+    return; }
   const t=setTimeout(()=>{},10000);
   DB.doc('booths/status').onSnapshot(snap=>{ clearTimeout(t); const d=snap.exists?(snap.data()||{}):{}; const n={};
     Object.keys(d).forEach(k=>{ if(B.some(b=>b.id===k)&&(d[k]==='booked'||d[k]==='hold')) n[k]=d[k]; }); status=n; renderPanel(); paint(); },()=>clearTimeout(t));
