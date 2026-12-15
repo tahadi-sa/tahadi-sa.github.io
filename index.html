@@ -767,12 +767,12 @@ document.querySelectorAll('.zvis').forEach(z=>{ const t=z.querySelector('.tilt')
 const CAT={j:{img:'img/b/jewelry.webp?v=12132317',hs:[],n:'مجوهرات',en:'Jewelry',sizeEn:'2.9 × 2.2 m (6.4 m²)',incEn:'3 glass vitrines and a wooden table',c:'#C9A54B',size:'٢٫٩ × ٢٫٢ م (٦٫٤ م²)',inc:'٣ خزائن عرض زجاجية وطاولة خشبية'},p:{img:'img/b/perfume.webp?v=12132317',hs:[],n:'عطور',en:'Perfume',sizeEn:'2.4 × 2.4 m (5.8 m²)',incEn:'Corner shelf, display table and spotlights',c:'#5B2D8A',size:'٢٫٤ × ٢٫٤ م (٥٫٨ م²)',inc:'رف على الزاوية وطاولة عرض وإضاءة موجهة'},h:{img:'img/b/crafts.webp?v=12132317',hs:[],n:'حِرَف',en:'Crafts',sizeEn:'3.6 × 2 m (7.2 m²)',incEn:'Back wall, two shelves, table and stool',c:'#6F3F22',size:'٣٫٦ × ٢ م (٧٫٢ م²)',inc:'جدار خلفي ورفّان وطاولة ومقعد'}};
 const B=[]; const add=(id,cat,x1,x2,z1,z2,price,where)=>B.push({id,cat,x1,x2,z1,z2,price,where});
 add('م١','j',0.78,2.95,3.03,5.93,1600,'ممر المجوهرات، الصف الأول يميناً');
-add('م٢','j',-5.45,-3.28,-1.68,1.22,1500,'ممر المجوهرات، الصف الثاني');
-add('م٣','j',0.78,2.95,-1.39,1.51,1500,'ممر المجوهرات، الصف الثاني');
-add('م٤','j',-5.45,-3.28,-6.0,-3.1,1400,'ممر المجوهرات، الصف الثالث');
-add('م٥','j',0.78,2.95,-5.81,-2.91,1400,'ممر المجوهرات، الصف الثالث');
-add('م٦','j',-5.45,-3.28,-10.33,-7.43,1300,'ممر المجوهرات، الصف الرابع');
-add('م٧','j',0.78,2.95,-10.23,-7.33,1300,'ممر المجوهرات، الصف الرابع');
+add('م٢','j',-5.45,-3.28,-1.68,1.22,1600,'ممر المجوهرات، الصف الثاني');
+add('م٣','j',0.78,2.95,-1.39,1.51,1600,'ممر المجوهرات، الصف الثاني');
+add('م٤','j',-5.45,-3.28,-6.0,-3.1,1500,'ممر المجوهرات، الصف الثالث');
+add('م٥','j',0.78,2.95,-5.81,-2.91,1500,'ممر المجوهرات، الصف الثالث');
+add('م٦','j',-5.45,-3.28,-10.33,-7.43,1500,'ممر المجوهرات، الصف الرابع');
+add('م٧','j',0.78,2.95,-10.23,-7.33,1500,'ممر المجوهرات، الصف الرابع');
 add('ع١','p',3.755,6.155,4.135,6.535,1400,'صالون العطور');
 add('ع٢','p',9.845,12.245,4.135,6.535,1400,'صالون العطور');
 add('ع٣','p',3.755,6.155,-1.915,0.485,1400,'صالون العطور');
@@ -827,7 +827,7 @@ new IntersectionObserver((es,o)=>es.forEach(e=>{ if(e.isIntersecting){ map.class
 const stOf=id=>status[id]==='booked'?'booked':status[id]==='hold'?'hold':'ok';
 const stTxt={ok:'متاح',hold:'محجوز مبدئياً',booked:'محجوز'}, stEn={ok:'Available',hold:'Provisionally reserved',booked:'Booked'};
 const ST=st=>tr(stTxt[st],stEn[st]);
-const whereEn=b=>b.cat==='j'?`Jewelry aisle · row ${({1600:1,1500:2,1400:3,1300:4})[b.price]}`:b.cat==='p'?'Perfume salon':(b.id==='ح١'||b.id==='ح٣'?'Crafts zone · right wall':b.id==='ح٢'?'Crafts zone · facing C1':'Crafts zone · facing C3');
+const whereEn=b=>b.cat==='j'?`Jewelry aisle · row ${({'الأول':1,'الثاني':2,'الثالث':3,'الرابع':4})[(b.where.match(/الصف (\S+)/)||[])[1]]||''}`:b.cat==='p'?'Perfume salon':(b.id==='ح١'||b.id==='ح٣'?'Crafts zone · right wall':b.id==='ح٢'?'Crafts zone · facing C1':'Crafts zone · facing C3');
 const moneyL=n=>isEN()?'SAR '+n.toLocaleString('en-US'):money(n);
 const sb=document.getElementById('booth');
 function fillSelect(){ const v=sb.value;
@@ -898,7 +898,7 @@ const loadJSON=async()=>{ try{ const r=await fetch('booths.json?t='+Date.now(),{
 })();
 /* ---------- booth showcase ---------- */
 const SHOW=[
- {k:'j',img:'img/b/jewelry.webp?v=12132317',spin:'img/b/jewelry',w:'بريق',we:'Sparkle',t:'ممر المجوهرات',te:'The Jewelry Aisle',d:'7 أجنحة بخزائن عرض زجاجية وطاولة خشبية، من 1,300 إلى 1,600 ر.س.',de:'7 booths with glass vitrines and a wooden table, SAR 1,300 – 1,600.',n:'مجوهرات',ne:'Jewelry'},
+ {k:'j',img:'img/b/jewelry.webp?v=12132317',spin:'img/b/jewelry',w:'بريق',we:'Sparkle',t:'ممر المجوهرات',te:'The Jewelry Aisle',d:'7 أجنحة بخزائن عرض زجاجية وطاولة خشبية، من 1,500 إلى 1,600 ر.س.',de:'7 booths with glass vitrines and a wooden table, SAR 1,500 – 1,600.',n:'مجوهرات',ne:'Jewelry'},
  {k:'p',img:'img/b/perfume.webp?v=12132317',spin:'img/b/perfume',w:'عَبَق',we:'Scent',t:'صالون العطور',te:'The Perfume Salon',d:'4 أركان برف على الزاوية وطاولة عرض وإضاءة موجهة، 1,400 ر.س.',de:'4 corners with a corner shelf, display table and spotlights, SAR 1,400.',n:'عطور',ne:'Perfume'},
  {k:'h',img:'img/b/crafts.webp?v=12132317',spin:'img/b/crafts',w:'إتقان',we:'Craft',t:'ركن الحِرَف',te:'The Crafts Corner',d:'4 أجنحة بجدار خلفي ورفّين وطاولة ومقعد، 1,300 ر.س.',de:'4 booths with a back wall, two shelves, a table and a stool, SAR 1,300.',n:'حِرَف',ne:'Crafts'}];
 let spF=0, spDrag=null, spLast=0, spCur=0, spPrev=-1, spFade=1, spFadeT=0, spDirty=true;
