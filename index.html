@@ -664,7 +664,7 @@ html[lang=en] .intro .big{font-size:clamp(21px,2.2vw,28px) !important;line-heigh
 <script>
 {
 const WA='966558808944';
-const SHEET_API=''; // Google Apps Script web-app URL (booth status + requests)
+const SHEET_API='https://script.google.com/macros/s/AKfycbzKr1E2xWYXNX_Dl-XfMKLac5R3rID5Vslxo5M0bOz4WABIQ37XNyClmtlj6MQ87QZIjA/exec'; // Google Apps Script web-app URL (booth status + requests)
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const money=n=>AR(n.toLocaleString('en-US'))+' ر.س';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -883,14 +883,15 @@ document.getElementById('f').addEventListener('submit',e=>{ e.preventDefault();
   document.getElementById('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);
   out.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
-let lastReq=null, myHold=null;
+let lastReq=null, myHold=null, myHoldAt=0;
+const myHoldPending=()=>myHold&&Date.now()-myHoldAt<20000?myHold:null;
 document.getElementById('wa').addEventListener('click',()=>{
   const id=val('booth'); if(!id||stOf(id)!=='ok') return;
   const body=JSON.stringify({booth:id,name:val('brand'),phone:val('phone'),insta:val('insta')});
   if(lastReq===body) return; lastReq=body;
   if(SHEET_API){ let sent=false; try{ sent=navigator.sendBeacon(SHEET_API,new Blob([body],{type:'text/plain'})); }catch(e){}
     if(!sent){ try{ fetch(SHEET_API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body}); }catch(e){} } }
-  myHold=id; status=Object.assign({},status,{[id]:'hold'}); renderPanel(); paint();
+  myHold=id; myHoldAt=Date.now(); status=Object.assign({},status,{[id]:'hold'}); renderPanel(); paint();
   setTimeout(()=>loadStatus&&loadStatus(),4000);
 });
 document.getElementById('copy').onclick=async()=>{ const c=document.getElementById('copied'); try{ await navigator.clipboard.writeText(msgEl.textContent); c.textContent=tr('تم نسخ الطلب.','Copied.'); }catch(e){ c.textContent='تعذّر النسخ، حدّد النص وانسخه.'; } };
@@ -899,8 +900,13 @@ renderPanel(); paint(); frame();
 (async()=>{
   try{ DB=await claude.use('db'); }catch(e){}
   try{ const u=await claude.use('user'); ADMIN=!!(u&&await u.canEdit()); }catch(e){}
-const loadJSON=async()=>{ try{ const r=await fetch(SHEET_API?SHEET_API+'?t='+Date.now():'booths.json?t='+Date.now(),{cache:'no-store'}); if(r.ok){ const d=await r.json(), n={};
-      Object.keys(d).forEach(k0=>{ const k=k0.trim().replace(/^[Jj]/,'م').replace(/^[Pp]/,'ع').replace(/^[Cc]/,'ح').replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); if(B.some(b=>b.id===k)&&(d[k0]==='booked'||d[k0]==='hold')) n[k]=d[k0]; }); status=n; renderPanel(); paint(); } }catch(e){} }; loadStatus=loadJSON;
+const loadJSON=async()=>{ const n={}, rank={hold:1,booked:2};
+    const take=d=>Object.keys(d||{}).forEach(k0=>{ const v=d[k0]; const k=String(k0).trim().replace(/^[Jj]/,'م').replace(/^[Pp]/,'ع').replace(/^[Cc]/,'ح').replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); if(B.some(b=>b.id===k)&&rank[v]&&(!n[k]||rank[v]>rank[n[k]])) n[k]=v; });
+    const get=async u=>{ try{ const r=await fetch(u,{cache:'no-store'}); if(r.ok) return await r.json(); }catch(e){} return null; };
+    const [a,j]=await Promise.all([SHEET_API?get(SHEET_API+'?t='+Date.now()):null, get('booths.json?t='+Date.now())]);
+    if(!a&&!j) return; take(j); take(a);
+    if(myHoldPending()) n[myHoldPending()]=n[myHoldPending()]||'hold';
+    status=n; renderPanel(); paint(); }; loadStatus=loadJSON;
   if(!DB||SHEET_API){ await loadJSON(); setInterval(loadJSON,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadJSON(); });
     return; }
   const t=setTimeout(()=>{},10000);
