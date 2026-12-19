@@ -664,6 +664,7 @@ html[lang=en] .intro .big{font-size:clamp(21px,2.2vw,28px) !important;line-heigh
 <script>
 {
 const WA='966558808944';
+const SHEET_API=''; // Google Apps Script web-app URL (booth status + requests)
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const money=n=>AR(n.toLocaleString('en-US'))+' ر.س';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -831,8 +832,8 @@ const whereEn=b=>b.cat==='j'?`Jewelry aisle · row ${({'الأول':1,'الثا�
 const moneyL=n=>isEN()?'SAR '+n.toLocaleString('en-US'):money(n);
 const sb=document.getElementById('booth');
 function fillSelect(){ const v=sb.value;
-  sb.innerHTML=`<option value="">${tr('اختر…','Choose…')}</option>`+Object.entries(CAT).map(([k,c])=>`<optgroup label="${tr(c.n,c.en)}">`+B.filter(b=>b.cat===k).map(b=>{ const st=stOf(b.id); return `<option value="${b.id}"${st==='booked'?' disabled':''}>${isEN()?IDEN(b.id):b.id} · ${tr(c.n,c.en)} · ${moneyL(b.price)}${st!=='ok'?' · '+ST(st):''}</option>`; }).join('')+'</optgroup>').join('');
-  if(v&&stOf(v)!=='booked') sb.value=v; }
+  sb.innerHTML=`<option value="">${tr('اختر…','Choose…')}</option>`+Object.entries(CAT).map(([k,c])=>`<optgroup label="${tr(c.n,c.en)}">`+B.filter(b=>b.cat===k).map(b=>{ const st=stOf(b.id); return `<option value="${b.id}"${st!=='ok'?' disabled':''}>${isEN()?IDEN(b.id):b.id} · ${tr(c.n,c.en)} · ${moneyL(b.price)}${st!=='ok'?' · '+ST(st):''}</option>`; }).join('')+'</optgroup>').join('');
+  if(v&&stOf(v)==='ok') sb.value=v; }
 function paint(){
   map.querySelectorAll('.booth').forEach(g=>{ const b=B.find(x=>x.id===g.dataset.id), st=stOf(b.id);
     g.classList.toggle('sel',b.id===sel); g.classList.toggle('on',!filt||b.cat===filt);
@@ -848,7 +849,7 @@ function renderPanel(){
   <div class="pin"><h3>${isEN()?'Booth '+IDEN(b.id):'جناح '+esc(b.id)}</h3><span class="tag">${tr(C.n,C.en)}</span>
   <dl><dt>${tr('الموقع','Location')}</dt><dd>${tr(esc(b.where),whereEn(b))}</dd><dt>${tr('المساحة','Size')}</dt><dd>${tr(C.size,C.sizeEn)}</dd><dt>${tr('يشمل','Includes')}</dt><dd>${tr(C.inc,C.incEn)}</dd><dt>${tr('الحالة','Status')}</dt><dd class="st ${st}">${ST(st)}</dd></dl>
   <div class="price">${moneyL(b.price)}</div><p class="note">${tr('لكامل فترة المعرض (٧ ليالٍ)','For all 7 nights')}</p>
-  ${st==='booked'?`<p class="note" style="margin-top:14px">${tr('هذا الجناح محجوز، اختر جناحاً آخر.','This booth is booked; please choose another.')}</p>`:`<p style="margin:16px 0 0"><a class="btn plum" href="#apply" id="pick">${tr('احجز هذا الجناح','Book this booth')}</a></p>`}
+  ${st!=='ok'?`<p class="note" style="margin-top:14px">${st==='booked'?tr('هذا الجناح محجوز، اختر جناحاً آخر.','This booth is booked; please choose another.'):(typeof myHold!=='undefined'&&myHold===b.id?tr('وصل طلبك، والجناح محجوز مبدئياً لك حتى تأكيد الحجز.','Your request is in; this booth is provisionally held for you until confirmed.'):tr('هذا الجناح محجوز مبدئياً لعارض آخر، اختر جناحاً آخر.','This booth is provisionally reserved; please choose another.'))}</p>`:`<p style="margin:16px 0 0"><a class="btn plum" href="#apply" id="pick">${tr('احجز هذا الجناح','Book this booth')}</a></p>`}
   <div class="adm ${ADMIN?'on':''}"><p>${tr('وضع الإدارة: حالة الجناح','Admin: booth status')}</p><button data-s="ok">${ST('ok')}</button><button data-s="hold">${ST('hold')}</button><button data-s="booked">${ST('booked')}</button></div></div>`;
   const pv=panel.querySelector('.pv'), tl=pv.querySelector('.tilt');
   pv.addEventListener('pointermove',e=>{ if(RM) return; const r=pv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; tl.style.animation='none'; tl.style.transform=`rotateY(${x*16}deg) rotateX(${-y*12}deg)`; });
@@ -856,7 +857,7 @@ function renderPanel(){
   const pk=document.getElementById('pick'); if(pk) pk.onclick=()=>{ sb.value=b.id; };
   panel.querySelectorAll('.adm button').forEach(x=>x.onclick=()=>setStatus(b.id,x.dataset.s));
 }
-let saving=false;
+let saving=false, loadStatus=null;
 async function setStatus(id,s){ if(!DB||saving) return; saving=true;
   const next=Object.assign({},status); if(s==='ok') delete next[id]; else next[id]=s;
   try{ await DB.doc('booths/status').set(next); status=next; renderPanel(); paint(); }catch(e){ const p=panel.querySelector('.adm p'); if(p) p.textContent='ما انحفظ التغيير، جرّبي مرة ثانية.'; }
@@ -874,6 +875,7 @@ const err=document.getElementById('err'), out=document.getElementById('out'), ms
 document.getElementById('f').addEventListener('submit',e=>{ e.preventDefault();
   if(!val('brand')||!val('phone')||!val('booth')){ err.textContent=tr('املأ الاسم ورقم الجوال، واختر المنطقة والجناح.','Please fill in your name, mobile number and booth.'); return; }
   if(!/^[0-9+\s٠-٩]{9,15}$/.test(val('phone'))){ err.textContent=tr('اكتب رقم الجوال بشكل صحيح.','Please enter a valid mobile number.'); return; }
+  if(stOf(val('booth'))!=='ok'){ err.textContent=tr('هذا الجناح لم يعد متاحاً، اختر جناحاً آخر.','This booth is no longer available; please choose another.'); return; }
   err.textContent='';
   const b=B.find(x=>x.id===val('booth'));
   const m=`طلب حجز جناح · معرض تهادي\nBooth Reservation · Tahadi Exhibition\n\nالاسم / Name: ${val('brand')}\nالجوال / Mobile: ${val('phone')}`+(val('insta')?`\nالإنستغرام أو الموقع / Instagram or website: ${val('insta')}`:'')+`\nالجناح / Booth: ${b.id} · ${IDEN(b.id)} (${CAT[b.cat].n} / ${CAT[b.cat].en}) · ${EN(String(b.price.toLocaleString('en-US')))} SAR`+(document.getElementById('wk').checked?'\n✓ يرغب بتقديم ورشة عمل / Interested in hosting a workshop':'')+(document.getElementById('tk').checked?'\n✓ يرغب بالمشاركة متحدثاً / Interested in speaking at the talks':'');
@@ -881,15 +883,25 @@ document.getElementById('f').addEventListener('submit',e=>{ e.preventDefault();
   document.getElementById('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);
   out.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
+let lastReq=null, myHold=null;
+document.getElementById('wa').addEventListener('click',()=>{
+  const id=val('booth'); if(!id||stOf(id)!=='ok') return;
+  const body=JSON.stringify({booth:id,name:val('brand'),phone:val('phone'),insta:val('insta')});
+  if(lastReq===body) return; lastReq=body;
+  if(SHEET_API){ let sent=false; try{ sent=navigator.sendBeacon(SHEET_API,new Blob([body],{type:'text/plain'})); }catch(e){}
+    if(!sent){ try{ fetch(SHEET_API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body}); }catch(e){} } }
+  myHold=id; status=Object.assign({},status,{[id]:'hold'}); renderPanel(); paint();
+  setTimeout(()=>loadStatus&&loadStatus(),4000);
+});
 document.getElementById('copy').onclick=async()=>{ const c=document.getElementById('copied'); try{ await navigator.clipboard.writeText(msgEl.textContent); c.textContent=tr('تم نسخ الطلب.','Copied.'); }catch(e){ c.textContent='تعذّر النسخ، حدّد النص وانسخه.'; } };
 
 renderPanel(); paint(); frame();
 (async()=>{
   try{ DB=await claude.use('db'); }catch(e){}
   try{ const u=await claude.use('user'); ADMIN=!!(u&&await u.canEdit()); }catch(e){}
-const loadJSON=async()=>{ try{ const r=await fetch('booths.json?t='+Date.now(),{cache:'no-store'}); if(r.ok){ const d=await r.json(), n={};
-      Object.keys(d).forEach(k0=>{ const k=k0.trim().replace(/^[Jj]/,'م').replace(/^[Pp]/,'ع').replace(/^[Cc]/,'ح').replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); if(B.some(b=>b.id===k)&&(d[k0]==='booked'||d[k0]==='hold')) n[k]=d[k0]; }); status=n; renderPanel(); paint(); } }catch(e){} };
-  if(!DB){ await loadJSON(); setInterval(loadJSON,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadJSON(); });
+const loadJSON=async()=>{ try{ const r=await fetch(SHEET_API?SHEET_API+'?t='+Date.now():'booths.json?t='+Date.now(),{cache:'no-store'}); if(r.ok){ const d=await r.json(), n={};
+      Object.keys(d).forEach(k0=>{ const k=k0.trim().replace(/^[Jj]/,'م').replace(/^[Pp]/,'ع').replace(/^[Cc]/,'ح').replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); if(B.some(b=>b.id===k)&&(d[k0]==='booked'||d[k0]==='hold')) n[k]=d[k0]; }); status=n; renderPanel(); paint(); } }catch(e){} }; loadStatus=loadJSON;
+  if(!DB||SHEET_API){ await loadJSON(); setInterval(loadJSON,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadJSON(); });
     return; }
   const t=setTimeout(()=>{},10000);
   DB.doc('booths/status').onSnapshot(snap=>{ clearTimeout(t); const d=snap.exists?(snap.data()||{}):{}; const n={};
